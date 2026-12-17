@@ -1,0 +1,12 @@
+import { useState } from "react";
+import { apiUrl } from "@/lib/api";
+const BookingPage=()=>{
+ const [form,setForm]=useState({name:"",email:"",phone:"",people:"2",date:"",time:"",special_request:""});
+ const [loading,setLoading]=useState(false);const [response,setResponse]=useState("");const [reference,setReference]=useState("");
+ const change=(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement>)=>setForm({...form,[e.target.name]:e.target.value});
+ const submit=async(e:React.FormEvent)=>{e.preventDefault();setLoading(true);setResponse("");try{const r=await fetch(apiUrl("/book-table"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,people:Number(form.people)})});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Unable to submit request");setResponse(d.response);setReference(d.booking_id);}catch(err:any){setResponse(err.message||"Unable to connect to the server.");}finally{setLoading(false);}};
+ return <div className="container mx-auto max-w-2xl px-5 py-14"><div className="rounded-3xl border bg-card p-7 shadow-xl md:p-10"><p className="font-semibold uppercase tracking-widest text-primary">Reservations</p><h1 className="mt-2 text-4xl font-black">Request a table</h1><p className="mt-3 text-muted-foreground">Send your preferred date and time. The restaurant must confirm availability.</p><form onSubmit={submit} className="mt-8 grid gap-4 sm:grid-cols-2">{[["name","Full name","text"],["email","Email address","email"],["phone","Phone number","tel"],["people","Number of guests","number"],["date","Date","date"],["time","Preferred time","time"]].map(([name,placeholder,type])=><input key={name} required={name!=="phone"} min={type==="number"?"1":undefined} name={name} type={type} placeholder={placeholder} value={(form as any)[name]} onChange={change} className="rounded-xl border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-primary"/>)}
+ <textarea name="special_request" value={form.special_request} onChange={change} placeholder="Special requests (optional)" className="min-h-24 rounded-xl border bg-background px-4 py-3 sm:col-span-2"/>
+ <button disabled={loading} className="rounded-full bg-primary px-6 py-3 font-bold text-white transition hover:-translate-y-0.5 disabled:opacity-50 sm:col-span-2">{loading?"Sending request...":"Send booking request"}</button></form>{response&&<div className="mt-6 rounded-2xl bg-secondary p-4 text-sm leading-6">{response}{reference&&<p className="mt-2 font-bold">Reference: {reference}</p>}</div>}</div></div>;
+};
+export default BookingPage;

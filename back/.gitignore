@@ -1,0 +1,36 @@
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+ENV/
+.pytest_cache/
+
+# Node / React
+node_modules/
+dist/
+.vite/
+coverage/
+npm-debug.log*
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and private keys
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
